@@ -1,7 +1,6 @@
 
 const Item = require("../models/Item");
 
-// ADD ITEM
 const addItem = async (req, res) => {
     try {
         const { name, type, status } = req.body;
@@ -11,6 +10,9 @@ const addItem = async (req, res) => {
             type,
             status
         });
+
+        const io = req.app.get("io");
+        io.emit("item:added", newItem);
 
         res.status(201).json(newItem);
 
@@ -28,7 +30,6 @@ const addItem = async (req, res) => {
     }
 };
 
-// list
 const getItems = async (req, res) => {
     try {
         const items = await Item.find().sort({ createdAt: -1 });
@@ -43,11 +44,9 @@ const getItems = async (req, res) => {
     }
 };
 
-// update items
 const updateItem = async (req, res) => {
     try {
         const allowedFields = ["name", "type", "status"];
-
         const updates = {};
 
         allowedFields.forEach((field) => {
@@ -56,12 +55,21 @@ const updateItem = async (req, res) => {
             }
         });
 
-        
         if (Object.keys(updates).length === 0) {
             return res.status(400).json({
                 message: "Provide at least one valid field to update"
             });
         }
+
+        const existingItem = await Item.findById(req.params.id);
+
+        if (!existingItem) {
+            return res.status(404).json({
+                message: "Item not found"
+            });
+        }
+
+        const previousStatus = existingItem.status;
 
         const updatedItem = await Item.findByIdAndUpdate(
             req.params.id,
@@ -72,10 +80,12 @@ const updateItem = async (req, res) => {
             }
         );
 
-        if (!updatedItem) {
-            return res.status(404).json({
-                message: "Item not found"
-            });
+        if (
+            Object.hasOwn(updates, "status") &&
+            previousStatus !== updatedItem.status
+        ) {
+            const io = req.app.get("io");
+            io.emit("item:updated", updatedItem);
         }
 
         res.status(200).json(updatedItem);
@@ -97,7 +107,6 @@ const updateItem = async (req, res) => {
     }
 };
 
-// delete items
 const deleteItem = async (req, res) => {
     try {
         const deletedItem = await Item.findByIdAndDelete(
@@ -109,6 +118,9 @@ const deleteItem = async (req, res) => {
                 message: "Item not found"
             });
         }
+
+        const io = req.app.get("io");
+        io.emit("item:deleted", deletedItem._id.toString());
 
         res.status(200).json({
             message: "Item deleted successfully",
