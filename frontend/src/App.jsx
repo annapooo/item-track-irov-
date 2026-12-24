@@ -192,14 +192,26 @@ function App() {
         return <h2>Error: {error}</h2>;
     }
 
-    return (
-        <div>
-            <h1>Equipment Tracker</h1>
 
-            <h2>{editingId ? "Edit Equipment" : "Add Equipment"}</h2>
+return (
+    <div className="app-container">
+        <header className="page-header">
+            <div>
+                <p className="eyebrow">INVENTORY MANAGEMENT</p>
+                <h1>Equipment Tracker</h1>
+            </div>
 
-            <form onSubmit={handleSubmit}>
-                <div>
+            <div className="inventory-count">
+                <span>{items.length}</span>
+                <small>Total Equipment</small>
+            </div>
+        </header>
+
+        <section className="form-section">
+            <h2>{editingId ? "Edit Equipment" : "Add New Equipment"}</h2>
+
+            <form onSubmit={handleSubmit} className="equipment-form">
+                <div className="form-group">
                     <label>Equipment Name</label>
                     <input
                         type="text"
@@ -211,7 +223,7 @@ function App() {
                     />
                 </div>
 
-                <div>
+                <div className="form-group">
                     <label>Equipment Type</label>
                     <select
                         name="type"
@@ -228,7 +240,7 @@ function App() {
                     </select>
                 </div>
 
-                <div>
+                <div className="form-group">
                     <label>Status</label>
                     <select
                         name="status"
@@ -242,55 +254,94 @@ function App() {
                     </select>
                 </div>
 
-                <button type="submit" disabled={isSaving}>
-                    {isSaving
-                        ? "Saving..."
-                        : editingId
-                            ? "Update Equipment"
-                            : "Add Equipment"}
-                </button>
-
-                {editingId && (
-                    <button type="button" onClick={handleCancelEdit}>
-                        Cancel Edit
+                <div className="form-actions">
+                    <button type="submit" disabled={isSaving} className="primary-btn">
+                        {isSaving
+                            ? "Saving..."
+                            : editingId
+                                ? "Update Equipment"
+                                : "Add Equipment"}
                     </button>
-                )}
 
-                {formError && <p>{formError}</p>}
+                    {editingId && (
+                        <button
+                            type="button"
+                            onClick={handleCancelEdit}
+                            className="cancel-btn"
+                        >
+                            Cancel
+                        </button>
+                    )}
+                </div>
+
+                {formError && <p className="form-error">{formError}</p>}
             </form>
+        </section>
 
-            <hr />
-
-            <h2>Equipment List</h2>
+        <section className="equipment-section">
+            <div className="section-heading">
+                <div>
+                    <p className="eyebrow">YOUR INVENTORY</p>
+                    <h2>Equipment List</h2>
+                </div>
+                <span className="item-count">{items.length} items</span>
+            </div>
 
             {items.length === 0 ? (
-                <p>No equipment found.</p>
+                <div className="empty-state">
+                    <h3>No equipment yet</h3>
+                    <p>Add your first equipment item to get started.</p>
+                </div>
             ) : (
-                <div>
+                <div className="equipment-grid">
                     {items.map((item) => (
-                        <div key={item._id}>
+                        <article className="equipment-card" key={item._id}>
+                            <div className="card-top">
+                                <div className="equipment-icon">
+                                    {item.type === "camera" ? "📷" :
+                                        item.type === "battery" ? "🔋" :
+                                            item.type === "sensor" ? "📡" :
+                                                item.type === "laptop" ? "💻" :
+                                                    item.type === "cable" ? "🔌" :
+                                                        item.type === "thruster" ? "⚙️" : "📦"}
+                                </div>
+
+                                <span className={`status-badge status-${item.status}`}>
+                                    {item.status.replace("_", " ")}
+                                </span>
+                            </div>
+
                             <h3>{item.name}</h3>
-                            <p>Type: {item.type}</p>
-                            <p>Status: {item.status}</p>
+                            <p className="equipment-type">
+                                {item.type}
+                            </p>
 
-                            <button onClick={() => handleEdit(item)}>
-                                Edit
-                            </button>
+                            <div className="card-actions">
+                                <button
+                                    onClick={() => handleEdit(item)}
+                                    className="edit-btn"
+                                >
+                                    Edit
+                                </button>
 
-                            <button
-                                onClick={() => handleDelete(item._id)}
-                                disabled={deletingId === item._id}
-                            >
-                                {deletingId === item._id
-                                    ? "Deleting..."
-                                    : "Delete"}
-                            </button>
-                        </div>
+                                <button
+                                    onClick={() => handleDelete(item._id)}
+                                    disabled={deletingId === item._id}
+                                    className="delete-btn"
+                                >
+                                    {deletingId === item._id
+                                        ? "Deleting..."
+                                        : "Delete"}
+                                </button>
+                            </div>
+                        </article>
                     ))}
                 </div>
             )}
-        </div>
-    );
+        </section>
+    </div>
+);
+
 }
 
 export default App;
