@@ -1,8 +1,12 @@
 
+import { getAuthHeaders } from "./authToken";
+
 const API_URL = `${import.meta.env.VITE_API_URL}/items`;
 
 export const getItems = async () => {
-    const response = await fetch(API_URL);
+    const response = await fetch(API_URL, {
+        headers: getAuthHeaders()
+    });
 
     const data = await response.json();
 
@@ -17,7 +21,8 @@ export const addItem = async (itemData) => {
     const response = await fetch(API_URL, {
         method: "POST",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            ...getAuthHeaders()
         },
         body: JSON.stringify(itemData)
     });
@@ -33,7 +38,8 @@ export const addItem = async (itemData) => {
 
 export const deleteItem = async (id) => {
     const response = await fetch(`${API_URL}/${id}`, {
-        method: "DELETE"
+        method: "DELETE",
+        headers: getAuthHeaders()
     });
 
     const data = await response.json();
@@ -49,7 +55,8 @@ export const updateItem = async (id, updates) => {
     const response = await fetch(`${API_URL}/${id}`, {
         method: "PATCH",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            ...getAuthHeaders()
         },
         body: JSON.stringify(updates)
     });
